@@ -56,7 +56,7 @@ One-time setup (the user does these steps):
    - The workflow deploys to the Worker named `orbitutor-website` (the `name` in `website/wrangler.jsonc`). If your Worker has another name, the workflow makes a new one, and you can then delete the old one.
 2. In Cloudflare, open **My Profile > API Tokens** and create a custom token with the permission policy "Edit Cloudflare Workers". Limit it to your account and the `orbitutor.com` zone.
 3. Copy the account ID from the Cloudflare dashboard.
-4. In GitHub, open the repo **Settings > Secrets and variables > Actions**. Add the secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
+4. In GitHub, open the repo **Settings > Environments > website**. Add the environment secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. Do not add them as repository secrets: environment secrets go only to an approved deploy job on `master`, and other workflows cannot read them (user decision, 2026-11-29).
 5. Open **Actions > Website > Run workflow** on `master`. When it is done, open `https://orbitutor.com/`.
 
 If the deploy fails with an authentication or permission error, the token probably needs more rights for the custom domain. Read the error in the job log and add only the permission it names.
