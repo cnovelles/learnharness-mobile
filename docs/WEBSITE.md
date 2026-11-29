@@ -36,7 +36,18 @@ The user registered `orbitutor.com` at Cloudflare Registrar (2026-11-29). The zo
 - On `master`, the deploy starts only after the CI workflow passes for the same commit. It deploys that exact commit.
 - **Actions > Website > Run workflow** on `master` deploys the current `master` again (for example after a change to the secrets).
 - The workflow uses `cloudflare/wrangler-action@v4` and the Wrangler version in its `WRANGLER_VERSION` variable.
-- The deploy job uses the GitHub environment `website`. You can add a required reviewer to it in the repo settings.
+- The deploy job uses the GitHub environment `website`. User decision (2026-11-29): a merge must not change the live site by itself. The environment has a required reviewer (the repo owner) and allows only `master`. So each deploy waits for an approval.
+
+### Approve a deploy
+
+1. Merge the PR. CI runs on `master`.
+2. When CI passes, the Website workflow starts and the job "Deploy to orbitutor.com" shows "Waiting". GitHub also sends you a notification.
+3. Open **Actions > Website**, select the run, then **Review deployments**.
+4. Select the `website` environment, then **Approve and deploy**. To skip this commit, select **Reject**.
+
+Approve only after you have looked at the change. A PR's dry run shows that the config is valid; it does not show the page. Preview the page locally first (see "Preview").
+
+To change the reviewers or the branch rule, open the repo **Settings > Environments > website**.
 
 One-time setup (the user does these steps):
 
