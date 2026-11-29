@@ -63,7 +63,10 @@ describe.each(PAGES)("the page %s", (name) => {
 			...attributes(page, "srcset"),
 			...attributes(page, "poster"),
 		];
-		const links = [...page.matchAll(/<link [^>]*href="([^"]*)"/g)].map((m) => m[1]);
+		// A canonical link names the page's address; the browser does not load it.
+		const links = [...page.matchAll(/<link [^>]*href="([^"]*)"/g)]
+			.filter((m) => !m[0].includes('rel="canonical"'))
+			.map((m) => m[1]);
 		expect(loaded.length + links.length).toBeGreaterThan(0);
 		for (const url of [...loaded, ...links]) {
 			expect(url).not.toMatch(/^(https?:)?\/\//);
@@ -100,6 +103,11 @@ describe("the home page", () => {
 		expect(html).toContain("https://github.com/amosblomqvist/learnharness");
 		expect(html).toContain("https://learnharness.ai");
 		expect(html).toContain("copyright Amos Blomqvist");
+	});
+
+	it("names orbitutor.com as its address", () => {
+		expect(html).toContain('<link rel="canonical" href="https://orbitutor.com/" />');
+		expect(html).toContain('<meta property="og:url" content="https://orbitutor.com/" />');
 	});
 
 	it("links to the author's page with the other projects", () => {

@@ -800,6 +800,7 @@ Name and phase A (user and side session `local_d7c35fba`, 2026-11-23). Report: `
 - Logo idea that the user likes: a leaf with a curved stem in orbit loops, green glow on a dark tile. The phase A files (vector logo, codemod prototype, merge simulation) are in the `orbitutor-brand/` folder of the main session's notes folder, not in a repo. Phase B makes our own vector version and checks it at 29 pt, at 16 px and on light backgrounds.
 - Domains: the user registers all OrbiTutor domains together near the launch (at least `orbitutor.com` and `orbitutor.ai`). They were free on 2026-11-23.
   - User decision (2026-11-29): register only `orbitutor.com`, at Cloudflare Registrar. Defer `orbitutor.ai` (about 160 USD a year at Cloudflare). Both were still free on 2026-11-29 (WHOIS).
+  - The user registered `orbitutor.com` at Cloudflare Registrar on 2026-11-29. The website Worker attaches it as a custom domain (`website/wrangler.jsonc`); the deploy steps are in `docs/WEBSITE.md`.
 - Open: keep or change the upstream links in README, SECURITY and CONTRIBUTING (phase E). The phase E data migration must keep the old folder name (the `rebrand-keep` marker).
 
 Phases (one branch and one PR each, from master):

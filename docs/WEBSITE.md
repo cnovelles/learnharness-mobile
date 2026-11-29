@@ -22,19 +22,36 @@ The one-page website is in `website/` (issue 22, phase B2). It is plain HTML and
 
 2. Open `http://127.0.0.1:8765/`.
 
-## Proposed host: Cloudflare Workers (static assets)
+## Host: Cloudflare Workers (static assets) on orbitutor.com
 
-Nothing is deployed. The user chose Cloudflare (2026-11-24). Cloudflare tells new projects to use Workers, not Pages, so the site uses an assets-only Worker. Requests for static files are free. The limits are 25 MiB for each file and 20,000 files.
+The user chose Cloudflare (2026-11-24). Cloudflare tells new projects to use Workers, not Pages, so the site uses an assets-only Worker. Requests for static files are free. The limits are 25 MiB for each file and 20,000 files.
 
-When the user approves a deploy:
+The user registered `orbitutor.com` at Cloudflare Registrar (2026-11-29). The zone uses the Cloudflare nameservers. `website/wrangler.jsonc` attaches the domain to the Worker (`"routes": [{ "pattern": "orbitutor.com", "custom_domain": true }]`). On deploy, Cloudflare makes the DNS record and the certificate. `npx wrangler deploy --dry-run` in `website/` accepts the config (Wrangler 4.169.1, 2026-11-29).
 
-1. In the Cloudflare dashboard, open Workers & Pages and create an application from the `cnovelles/learnharness-mobile` GitHub repository (Workers Builds).
-2. Use the Worker name `orbitutor-website`. It must be the same as `name` in `website/wrangler.jsonc`.
-3. Set the root directory to `website`. Leave the build command empty. Keep the deploy command `npx wrangler deploy`.
-4. Set the production branch to `master`. Other branches get a preview URL.
-5. Add the custom domain (for example `orbitutor.com`) after the user registers it. Cloudflare gives HTTPS for the domain.
+### First deploy (the user does these steps in the dashboard)
 
-Check the field names in the dashboard when you do this. They come from the Cloudflare docs of 2026-11-24.
+1. Merge the website PR into `master`. Workers Builds deploys from the production branch.
+2. In the Cloudflare dashboard, open **Workers & Pages**. Create an application and import the `cnovelles/learnharness-mobile` GitHub repository. GitHub asks you to allow the Cloudflare app on the repository.
+3. Use the Worker name `orbitutor-website`. It must be the same as `name` in `website/wrangler.jsonc`.
+4. Set the root directory to `website`. Leave the build command empty. Keep the deploy command `npx wrangler deploy`.
+5. Set the production branch to `master`. Other branches get a preview build.
+6. Start the build. When it is done, open `https://orbitutor.com/`.
+
+### Redirect www to the root domain
+
+A Worker on `orbitutor.com` does not get requests for `www.orbitutor.com`. Add a redirect:
+
+1. In the `orbitutor.com` zone, open **DNS** and add a proxied `A` record: name `www`, address `192.0.2.0`. The address is a placeholder; Cloudflare answers before the request goes there.
+2. Open **Rules** and create a Redirect Rule from the template "Redirect from WWW to root". Use status 301 and keep the query string.
+
+### Check after each deploy
+
+- `https://orbitutor.com/` shows the page with a valid certificate.
+- `https://www.orbitutor.com/` redirects to `https://orbitutor.com/`.
+- `https://orbitutor.com/no-such-page` shows the 404 page with status 404.
+- The response has the headers from `website/public/_headers` (`curl -sI https://orbitutor.com/`).
+
+Check the dashboard field names when you do this. They come from the Cloudflare docs of 2026-11-29.
 
 ## Demos (screenshots and short clips)
 
