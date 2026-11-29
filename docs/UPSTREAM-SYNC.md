@@ -8,7 +8,7 @@ Last update: 2026-11-29 (branch protection). Before: 2026-11-14. Read with `docs
 - Commit email for both repos: `278555343+cnovelles@users.noreply.github.com` (set in each repo's local git config). Never commit with a personal Gmail address. Do not add Co-Authored-By or "Generated with Claude Code" lines (global CLAUDE.md rule).
 - Pushed: `mobile/phone-access` at `c6e79ca` (issue 05 slice 0). PR: https://github.com/cnovelles/learnharness/pull/1 into the fork's `main` (upstream v0.6.1, `cb25c8e`). Mergeable.
 - Actions are on. All 5 checks passed for `82fdb3e` (typecheck, tests, lint; phone gateway integration; standalone builds for mac-arm64, linux-x64, windows-x64).
-- The release workflows ("Desktop release" on `v*` tags, "Notify website" on releases) stay on (user decision). Never push a `v*` tag or publish a release on the fork.
+- The release workflows ("Desktop release" on `v*` tags, "Notify website" on releases) stay on (user decision). Never push a `v*` tag by hand. Since D-020 (2026-11-29), a merged release-please PR makes the fork's `v*` tag and a draft release. Never publish a release on the fork before the Mac signing exists. At each upstream sync, keep the fork side of `version` and `homepage` in `package.json` and `publish.owner` in `electron-builder.yml` (fork `docs/fork-releases.md`).
 
 ## Branch protection (2026-11-29, D-020)
 
