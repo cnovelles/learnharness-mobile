@@ -1197,7 +1197,7 @@ R2. The iPhone app needs the Mac app. App Store users need an OrbiTutor Mac buil
 
 - U1. Enroll in the Apple Developer Program as an individual with the GitHub Apple ID. Pay 99 USD.
 - U2. After the enrollment, give the new team id. Then a session changes `ios.appleTeamId` in `app.json`, runs `npx expo prebuild --platform ios --no-install`, and updates `docs/SETUP.md` step 4 and the "Free Apple ID" section.
-- U3. Register `orbitutor.com` and `orbitutor.ai` (issue 22, "Domains").
+- U3. Register `orbitutor.com` at Cloudflare Registrar (issue 22, "Domains"). Do not register `orbitutor.ai` now (decision D11).
 - U4. Make the Cloudflare account and approve the website deploy (PR #16, `docs/WEBSITE.md` "Proposed host").
 - U5. Choose the copyright name in the website footer.
 - U6. Send the permission request to Amos Blomqvist (R1), and keep the answer.
@@ -1245,6 +1245,7 @@ R2. The iPhone app needs the Mac app. App Store users need an OrbiTutor Mac buil
 - D8. Builds: EAS cloud builds (15 free iOS builds for each month on the free plan, from expo.dev/pricing) or local builds on this Intel Mac (`eas build --local`, or `xcodebuild` and an upload). Both need the paid team.
 - D9. iPad: the app is iPhone only today (`requireFullScreen`, no `supportsTablet`). Keep iPhone only for version 1?
 - D10. The seller name: an individual account shows the legal name on the App Store. Accept this for version 1 (the user chose the individual account)?
+- D11. The domains. DECIDED (user, 2026-11-29): register only `orbitutor.com`, at Cloudflare Registrar. Defer `orbitutor.ai` (about 160 USD a year at Cloudflare). Both domains were still free on 2026-11-29 (WHOIS). Issue 22 records the same decision (PR #16, `530964b`).
 
 ### Error states (for the release work that changes app code)
 
