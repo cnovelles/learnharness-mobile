@@ -41,5 +41,14 @@ The first release uses `"release-as": "0.8.0"` in `release-please-config.json`. 
 
 ## One-time setup
 
-- In the repo settings, turn on "Allow GitHub Actions to create and approve pull requests" (Settings, Actions, General). Without it, the workflow cannot open the release PR.
+- In the repo settings, turn on (done on 2026-11-30) "Allow GitHub Actions to create and approve pull requests" (Settings, Actions, General). Without it, the workflow cannot open the release PR.
+
+What a release cannot do by itself (checked 2026-11-30):
+
+- Workflows get a read-only token by default. Only `release-please.yml` asks for write access, and its action is pinned to a commit SHA.
+- A tag or a release that release-please makes starts no other workflow.
+- The website deploy waits for the owner's approval in the GitHub environment `website`.
+- The repos have no signing or App Store secrets. No workflow signs, notarizes or uploads an app.
+- A workflow from an outside contributor's PR waits for the owner's approval and gets a read-only token. No workflow uses `pull_request_target`.
+
 - A PR that release-please opens with the default `GITHUB_TOKEN` does not start the CI workflow. Run the checks locally before you merge the release PR, or start CI by hand.
