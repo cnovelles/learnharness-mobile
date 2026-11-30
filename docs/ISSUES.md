@@ -809,6 +809,12 @@ Phases (one branch and one PR each, from master):
 - B. Mockups: 3–4 logo directions and 2–3 palettes at 375 pt, light and dark, next to the references and on the desktop. WCAG AA contrast. The user chooses.
 - C. The palette (phone tokens, fork theme).
 - D. The logo and icons (fork `build/icon*`, `components/lh-mark.tsx`; phone `assets/` icon and splash).
+  - State (2026-11-30, side session, `in review`): phone branch `feat/22-d-icons`, fork branch `feat/22-d-icons`. Not merged.
+  - Sources: `assets/brand/` (the app icon, the rounded logo, the mark, the one-color mark, and the two icon layers). `scripts/make-icons.mjs` makes every phone icon from them. The file names (`assets/learnharness.icon`) change in phase F.
+  - The full mark at all sizes (phase B decision). The iOS 26 icon document has one group: the mark over the glow. `icon.png` is 1024 × 1024 with no alpha channel (issue 23 note), and `tests/icons.test.ts` checks it.
+  - Fork: the same icon document in `build/icon.icon`, the rounded logo as `build/icon-flat.svg`, and `scripts/make-icons.mjs` now also writes `build/icon.icns` (16 to 1024). The sidebar mark (`components/lh-mark.tsx`) is the green OrbiTutor mark on every theme.
+  - Checked: `actool` compiles the icon document; a new dev build on the iPhone SE Simulator (iOS 26.5) shows the icon on the home screen and the splash in light and dark; the sidebar mark in the desktop sandbox (`npm run desktop:sandbox`, fork PR #4). Not checked: the Pro Max, and a packaged Mac build (it is not installed, because it runs on the user's real data).
+  - Known effect: iOS keeps a picture of the old launch screen (SplashBoard) and shows it for a moment before the new one, also after a reinstall. A restart of the device clears it. On the Simulator: delete the app's `Library/SplashBoard` folder and restart the Simulator.
 - E. The rename in the fork (script, allowlist, data copy with tests, CI check, `docs/UPSTREAM-SYNC.md`).
 - F. The rename in the phone (`app.json` name, slug, scheme, bundle id `dev.local.orbitutormobile`, texts, docs).
 - B2. A one-page static website (logo, short description, downloads, GitHub repo, AGPL source notice) in the new palette, on a static host with HTTPS.
