@@ -41,7 +41,7 @@ The first release uses `"release-as": "0.8.0"` in `release-please-config.json`. 
 
 ## One-time setup
 
-- In the repo settings, turn on (done on 2026-11-30) "Allow GitHub Actions to create and approve pull requests" (Settings, Actions, General). Without it, the workflow cannot open the release PR.
+- In the repo settings, turn on "Allow GitHub Actions to create and approve pull requests" (Settings, Actions, General). Without it, the workflow cannot open the release PR. This is done (2026-11-30).
 
 What a release cannot do by itself (checked 2026-11-30):
 
