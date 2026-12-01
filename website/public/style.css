@@ -19,7 +19,7 @@
 	--sans:
 		-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial,
 		sans-serif;
-	--radius: 14px;
+	--radius: 4px;
 	--wrap: 1080px;
 	color-scheme: light dark;
 }
@@ -83,7 +83,7 @@ a:focus-visible,
 .btn:focus-visible {
 	outline: 2px solid var(--accent);
 	outline-offset: 3px;
-	border-radius: 6px;
+	border-radius: 4px;
 }
 
 h1,
@@ -132,7 +132,7 @@ p {
 	padding: 8px 12px;
 	background: var(--primary);
 	color: var(--on-primary);
-	border-radius: 8px;
+	border-radius: 4px;
 	z-index: 10;
 }
 
@@ -149,7 +149,6 @@ p {
 	background: color-mix(in srgb, var(--bg) 88%, transparent);
 	backdrop-filter: saturate(160%) blur(12px);
 	-webkit-backdrop-filter: saturate(160%) blur(12px);
-	border-bottom: 1px solid var(--line);
 }
 
 .nav-row {
@@ -525,6 +524,7 @@ p {
 
 .footer {
 	border-top: 1px solid var(--line);
+	background: var(--panel);
 	padding: 48px 0 56px;
 	font-size: 0.9rem;
 	color: var(--muted);
@@ -589,7 +589,7 @@ p {
 	padding: 14px 16px;
 	background: var(--code-bg);
 	border: 1px solid var(--line);
-	border-radius: 10px;
+	border-radius: 4px;
 	overflow-x: auto;
 	font-size: 0.82rem;
 	line-height: 1.55;
@@ -639,4 +639,15 @@ p {
 	color: var(--muted);
 	font-size: 0.9rem;
 	margin-top: 10px;
+}
+
+/* Header, main and footer: main takes the free height, so the footer stays at the bottom of a short page. */
+body {
+	display: flex;
+	flex-direction: column;
+	min-height: 100vh;
+	min-height: 100dvh;
+}
+body > main {
+	flex: 1 0 auto;
 }
