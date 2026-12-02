@@ -1297,6 +1297,11 @@ Scope:
     2. The sliding window (about 3 pages mounted, far rows as blocks of the same height) and the idle prefetch (older rows built a few at a time before the user reaches the top). Expected: the page edge stutter and the memory growth go.
     3. Later, not for the beta: cheaper rows (each text is parsed for Markdown up to 4 times).
        If a step does not give the expected numbers, stop and look again.
+  - Progress (2026-12-02, branch `perf/24-d-sliding-window`, worktree `~/Development/.worktrees/phone-window`, not merged), see `perf/results/2026-12-02-iphone-sliding-window.md`:
+    - Step 1 dropped: `removeClippedSubviews` breaks the scroll anchor in React Native 0.88.1, and the user does not want a native patch.
+    - Step 2 with a 90-row window (`bac6803`): hitches 402 to 217, but memory still grew (338 to 962 MiB) and the walk stayed about 62% of the main thread. Most of the walk comes from mount transactions, not the scroll.
+    - A diagnostic build showed that the window stays at 90 rows, but 90 rows of this session are about 70 screens of content.
+    - Next (designed, not built): a limit by height, about 5 screens on each side, steps of about 2 screens, trims by exact row heights from `onLayout`. Then the same recording for 240 s.
 - E. **Release.**
   - The paid Team ID in `ios.appleTeamId` (`52B7323R6Q`, set 2026-12-02), then the first TestFlight build for internal testers (no Apple review).
   - External testers need Beta App Review and the R1 permission (issue 23 D1) first.
