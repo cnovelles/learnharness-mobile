@@ -1277,13 +1277,17 @@ Scope:
 
 - A. **Coming soon.** Settings shows a "Where lessons run" section for every learner (not only in the developer section). "Mac remote" is the mode in use. "On phone" (lessons on the phone, with Sign in with ChatGPT, issues 12 and 16) and "Cloud host" (issue 14) show a "Coming soon" label and cannot be selected. Their flags stay off. Mockup first, then the user approves.
 - B. **Dictation (07).** On-device dictation is done. The Deepgram check needs the user's Deepgram key. If no key is available before the beta, Deepgram shows "Coming soon" too.
+  - `done` (2026-12-02). The user put a Deepgram key in OrbiTutor on the Mac (Settings, Keys, Dictation). Deepgram dictation works on the iPhone (Release build of `com.orbitutor.app`, paid team) and on the Mac.
+  - The key needs the Member role in the Deepgram console. A default key gives `/v1/auth/grant` 403 "Insufficient permissions" (Deepgram token-based auth docs).
+  - The Mac: the installed OrbiTutor 0.8.0 was not signed, so macOS never asked for the microphone and gave the app silent audio (no prompt, no row in Privacy, Microphone). Fix: the user made a Developer ID Application certificate (team `52B7323R6Q`, website with a CSR; Xcode refused with "account holder"). Main re-signed the installed app with `@electron/osx-sign` (hardened runtime, `build/entitlements.mac.plist`). Not notarized (`spctl`: "Unnotarized Developer ID"); it opens on this Mac because it has no quarantine flag. Backup: `~/Development/learnharness-app-backups/2026-12-02-before-orbitutor-resign`. Then macOS asked for the microphone, and dictation works.
+  - Follow-ups (fork, desktop): the desktop shows "listening" while the microphone gives only silence; it must warn when no signal comes. The desktop shows raw Deepgram error text (for example the 403 body); give a clear message.
 - C. **Graph (08).** Finish slice C (canvas) and slice G (checks).
 - D. **Performance (21).** The parked steps of 2026-11-18: the longer WebKit process count, a limit on islands that mount at the same time, and a profile of the 2.1 s reveal. Measure on the user's iPhone.
 - E. **Release.**
   - The paid Team ID in `ios.appleTeamId` (`52B7323R6Q`, set 2026-12-02), then the first TestFlight build for internal testers (no Apple review).
   - External testers need Beta App Review and the R1 permission (issue 23 D1) first.
   - Feedback: TestFlight feedback (a screenshot and a comment) for the first beta.
-  - Mode 1 needs the OrbiTutor desktop app on each tester's Mac. The beta needs a desktop build that testers can install (Developer ID signing and notarization with the paid account).
+  - Mode 1 needs the OrbiTutor desktop app on each tester's Mac. The beta needs a desktop build that testers can install (Developer ID signing and notarization with the paid account). The Developer ID Application certificate exists (2026-12-02). Notarization still needs a notary profile (`LH_NOTARY`, an app-specific password), and the fork's `electron-builder.yml` builds arm64 only: the user's Mac is Intel.
   - Version: phone release #23 is held. Change `release-as` in `release-please-config.json` to `0.9.0` when the beta is ready, so the first phone release is the beta build.
 
 Error states (part A): none new. A "Coming soon" row has no action. A tap on it does nothing and shows no error. VoiceOver reads "On phone, coming soon, not available".
