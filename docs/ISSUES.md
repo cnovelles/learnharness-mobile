@@ -1273,6 +1273,7 @@ R2. The iPhone app needs the Mac app. App Store users need an OrbiTutor Mac buil
 User decision 2026-12-01: release an early beta with the base functionality (mode 1, Mac remote) to real testers for feedback. Do not wait for all features. This issue answers issue 23 D5 for the beta only; version 1 on the App Store stays open.
 
 Scope:
+
 - A. **Coming soon.** Settings shows a "Where lessons run" section for every learner (not only in the developer section). "Mac remote" is the mode in use. "On phone" (lessons on the phone, with Sign in with ChatGPT, issues 12 and 16) and "Cloud host" (issue 14) show a "Coming soon" label and cannot be selected. Their flags stay off. Mockup first, then the user approves.
 - B. **Dictation (07).** On-device dictation is done. The Deepgram check needs the user's Deepgram key. If no key is available before the beta, Deepgram shows "Coming soon" too.
 - C. **Graph (08).** Finish slice C (canvas) and slice G (checks).
