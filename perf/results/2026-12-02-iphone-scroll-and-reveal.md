@@ -39,11 +39,11 @@ What this does not show yet: harm. No memory stop came on this 6 GB iPhone, and 
 
 Marks of the open (ms from the tap): fetched 185, parsed 717, drawn 1941, idle 4299, end 4529. 6 islands. Raw data: `de8eacc-release-iPhone-13-Pro-Max.json`.
 
-| Phase | Wall time | JS thread busy | Main thread busy |
-| --- | --- | --- | --- |
-| Fetch and parse | 717 ms | 502 ms (JS 454, GC 46) | 64 ms |
-| First transcript draw | 1224 ms | 1217 ms (JS 960, Yoga and text measure 138, GC 96, shadow nodes 22) | 12 ms |
-| Reveal to idle | 2358 ms | 2230 ms (JS 1412, Yoga and text measure 599, GC 150, shadow nodes 46) | 797 ms (mount views 368, draw text 261, Core Animation 128) |
+| Phase                 | Wall time | JS thread busy                                                        | Main thread busy                                            |
+| --------------------- | --------- | --------------------------------------------------------------------- | ----------------------------------------------------------- |
+| Fetch and parse       | 717 ms    | 502 ms (JS 454, GC 46)                                                | 64 ms                                                       |
+| First transcript draw | 1224 ms   | 1217 ms (JS 960, Yoga and text measure 138, GC 96, shadow nodes 22)   | 12 ms                                                       |
+| Reveal to idle        | 2358 ms   | 2230 ms (JS 1412, Yoga and text measure 599, GC 150, shadow nodes 46) | 797 ms (mount views 368, draw text 261, Core Animation 128) |
 
 - The reveal is JS thread work: the JS thread is busy 95% of the time. The island WebViews run in other processes and are not on these threads.
 - The medium session (240 messages, 0 islands) has the same pattern: reveal 1.3 to 2.0 s in the 3 opens of 11:37:54 to 11:38:23.

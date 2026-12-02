@@ -1292,7 +1292,7 @@ Scope:
     1. Stop the view walk only, then measure the same scroll. Expected: the main thread load and the late frames in the middle of the scroll fall; the page edge stutter stays.
     2. The sliding window (about 3 pages mounted, far rows as blocks of the same height) and the idle prefetch (older rows built a few at a time before the user reaches the top). Expected: the page edge stutter and the memory growth go.
     3. Later, not for the beta: cheaper rows (each text is parsed for Markdown up to 4 times).
-    If a step does not give the expected numbers, stop and look again.
+       If a step does not give the expected numbers, stop and look again.
 - E. **Release.**
   - The paid Team ID in `ios.appleTeamId` (`52B7323R6Q`, set 2026-12-02), then the first TestFlight build for internal testers (no Apple review).
   - External testers need Beta App Review and the R1 permission (issue 23 D1) first.
