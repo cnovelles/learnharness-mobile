@@ -1,7 +1,9 @@
 /**
  * The page window of a long session (issue 21 slice D, D-014): the screen
- * draws the last page first, and one more page of older rows when the
- * reader scrolls near the top. The record keeps every message.
+ * draws the last page first, and more older rows when the reader scrolls
+ * near the top. The record keeps every message. The sliding window (issue
+ * 24 part D, fix A): rows come in by steps of STEP_ROWS, and the screen
+ * keeps at most MAX_ROWS rows.
  */
 import { router } from "expo-router";
 import { fireEvent, renderRouter, screen, waitFor } from "expo-router/testing-library";
@@ -9,7 +11,7 @@ import path from "node:path";
 
 import { act } from "@testing-library/react-native";
 
-import { PAGE_ROWS } from "@/lib/transcript-window";
+import { MAX_ROWS, PAGE_ROWS, STEP_ROWS } from "@/lib/transcript-window";
 import { FakeMac, pairedConnection } from "./helpers/fake-mac";
 import { inTab } from "./helpers/tabs";
 
@@ -36,6 +38,7 @@ const APP = path.resolve(__dirname, "../src/app");
 jest.setTimeout(20_000);
 
 const TOTAL = 70;
+const LONG = 150;
 const text = (i: number) => `Message number ${i} of the long session.`;
 
 let mac: FakeMac;
@@ -46,8 +49,8 @@ beforeEach(() => {
 	globalThis.fetch = jest.fn(mac.handle) as unknown as typeof fetch;
 });
 
-async function openLong() {
-	const messages = Array.from({ length: TOTAL }, (_, i) => ({
+async function openLong(total = TOTAL) {
+	const messages = Array.from({ length: total }, (_, i) => ({
 		role: "user" as const,
 		id: `u_${i}`,
 		content: text(i),
@@ -57,7 +60,29 @@ async function openLong() {
 	await renderRouter(APP, { initialUrl: "/" });
 	const teach = await inTab("teach");
 	await fireEvent.press(await teach.findByTestId(`session-${id}`));
-	expect(await screen.findByText(text(TOTAL - 1))).toBeTruthy();
+	expect(await screen.findByText(text(total - 1))).toBeTruthy();
+}
+
+/** The steps run at an idle moment (a timer here; `renderRouter` uses fake timers). */
+const idle = () => act(async () => void jest.advanceTimersByTime(50));
+
+/** The rows that the screen draws now. */
+const drawn = () => screen.queryAllByText(/^Message number \d+ of the long session\.$/).length;
+
+/**
+ * One frame of a scroll at `offset`: the content first gets its new height
+ * (the rows of the last step), then a scroll event comes.
+ */
+async function frame(offset: number, content: number) {
+	await fireEvent(screen.getByTestId("transcript-scroll"), "contentSizeChange", 390, content);
+	await fireEvent.scroll(screen.getByTestId("transcript-scroll"), {
+		nativeEvent: {
+			contentOffset: { x: 0, y: offset },
+			contentSize: { width: 390, height: content },
+			layoutMeasurement: { width: 390, height: 800 },
+		},
+	});
+	await idle();
 }
 
 const scrollTo = (offset: number) =>
@@ -77,20 +102,66 @@ it("draws only the last page first, with the earlier line at the top", async () 
 	expect(screen.getByTestId("earlier-rows")).toBeTruthy();
 });
 
-it("adds one page near the top, then the rest, and the earlier line goes", async () => {
+it("adds one step near the top, then the rest, and the earlier line goes", async () => {
 	await openLong();
 	await scrollTo(3000);
+	await idle();
 	expect(screen.queryByText(text(TOTAL - PAGE_ROWS - 1))).toBeNull();
 
 	await scrollTo(100);
 	expect(await screen.findByText(text(TOTAL - PAGE_ROWS - 1))).toBeTruthy();
-	expect(screen.queryByText(text(TOTAL - 2 * PAGE_ROWS - 1))).toBeNull();
+	expect(screen.getByText(text(TOTAL - PAGE_ROWS - STEP_ROWS))).toBeTruthy();
+	expect(screen.queryByText(text(TOTAL - PAGE_ROWS - STEP_ROWS - 1))).toBeNull();
 
-	// The next page waits for the content to grow.
-	await fireEvent(screen.getByTestId("transcript-scroll"), "contentSizeChange", 390, 9000);
-	await scrollTo(100);
+	// The next step waits for the content to grow.
+	for (let n = 1; n <= 3; n++) await frame(100, 6000 + n * 1000);
 	expect(await screen.findByText(text(0))).toBeTruthy();
 	await waitFor(() => expect(screen.queryByTestId("earlier-rows")).toBeNull());
+});
+
+it("keeps at most three pages: the rows at the bottom go, and come back near the bottom", async () => {
+	await openLong(LONG);
+	await scrollTo(100);
+	await idle();
+	// Steps up to the first row; each content change is the new rows' height.
+	for (let n = 1; n <= 40 && screen.queryByText(text(0)) === null; n++) {
+		await frame(100, 6000 + n * 10);
+		expect(drawn()).toBeLessThanOrEqual(MAX_ROWS + STEP_ROWS);
+	}
+	expect(screen.getByText(text(0))).toBeTruthy();
+	await frame(100, 7000);
+	expect(drawn()).toBe(MAX_ROWS);
+	expect(screen.queryByText(text(MAX_ROWS))).toBeNull();
+	expect(screen.queryByText(text(LONG - 1))).toBeNull();
+	expect(screen.getByTestId("later-rows")).toBeTruthy();
+
+	// Back down: the later rows come in, and the rows at the top go.
+	for (let n = 1; n <= 40 && screen.queryByText(text(LONG - 1)) === null; n++) {
+		await frame(6500, 7000 + n * 10);
+		expect(drawn()).toBeLessThanOrEqual(MAX_ROWS + STEP_ROWS);
+	}
+	expect(screen.getByText(text(LONG - 1))).toBeTruthy();
+	await frame(6500, 7000);
+	expect(drawn()).toBe(MAX_ROWS);
+	expect(screen.queryByText(text(0))).toBeNull();
+	await waitFor(() => expect(screen.queryByTestId("later-rows")).toBeNull());
+});
+
+it("rows that come in above the reader move the reader down, so the steps stop", async () => {
+	await openLong(LONG);
+	await scrollTo(3000);
+	await fireEvent(screen.getByTestId("transcript-scroll"), "contentSizeChange", 390, 6000);
+	await scrollTo(100);
+	expect(await screen.findByText(text(LONG - PAGE_ROWS - 1))).toBeTruthy();
+	// The new rows are 3000 high: iOS keeps the visible rows in place, so the
+	// reader is now 3100 from the top, two screens are 1600. No next step,
+	// before the next scroll event comes.
+	await fireEvent(screen.getByTestId("transcript-scroll"), "contentSizeChange", 390, 9000);
+	await idle();
+	expect(screen.queryByText(text(LONG - PAGE_ROWS - STEP_ROWS - 1))).toBeNull();
+	// The reader scrolls near the top again: the next step comes.
+	await scrollTo(100);
+	expect(await screen.findByText(text(LONG - PAGE_ROWS - STEP_ROWS - 1))).toBeTruthy();
 });
 
 // ─── The open at a message (issue 08 slice C2) ─────────────────────────────
@@ -140,9 +211,9 @@ it("near the bottom, the next page of later rows comes in, up to the end", async
 	await screen.findByText(text(10));
 	await scrollShape(5000);
 	expect(await screen.findByText(text(10 + PAGE_ROWS))).toBeTruthy();
-	// The next page waits for the content to grow.
-	await fireEvent(screen.getByTestId("transcript-scroll"), "contentSizeChange", 390, 9000);
-	await scrollShape(8000, 9000);
+	// The next step waits for the content to grow.
+	for (let n = 1; n <= 10 && screen.queryByText(text(TOTAL - 1)) === null; n++)
+		await frame(8000 + n * 100, 9000 + n * 100);
 	expect(await screen.findByText(text(TOTAL - 1))).toBeTruthy();
 	await waitFor(() => expect(screen.queryByTestId("later-rows")).toBeNull());
 });

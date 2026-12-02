@@ -71,15 +71,16 @@ import type { SessionRecord } from "@/lib/sessions";
 import { phaseAt3Lh, type Phase3 } from "@/lib/shared";
 import { revealPlan } from "@/lib/reveal";
 import { transcriptRows } from "@/lib/transcript";
+import { whenIdle } from "@/lib/idle";
 import {
-	earlierStart,
+	applyStep,
 	keepWindow,
-	laterEnd,
 	messageRow,
+	nextStep,
 	openWindow,
-	wantsEarlier,
-	wantsLater,
+	stepMovesOffset,
 	type PageWindow,
+	type WindowStep,
 } from "@/lib/transcript-window";
 import { COMPACTING, useSessionModel, useSessionRecord } from "@/lib/use-session";
 import { useSessionStats } from "@/lib/use-session-stats";
@@ -387,8 +388,17 @@ function SessionBody({
 	const [openRow] = useState(() => messageRow(rows, state.messages, messageId));
 	const [pageWindow, setPageWindow] = useState<PageWindow>(() => openWindow(rows.length, openRow));
 	const { start, end } = keepWindow(pageWindow, rows.length);
-	// One page at a time: the next page waits for the content to grow.
-	const pageAsked = useRef(false);
+	// The sliding window (issue 24 part D, fix A): one step at a time, at an
+	// idle moment. The next step waits for the content height of this step.
+	const step = useRef<{ kind: WindowStep; applied: boolean } | null>(null);
+	const cancelStep = useRef<(() => void) | null>(null);
+	const windowNow = useRef<PageWindow>({ start, end });
+	const total = useRef(rows.length);
+	useEffect(() => {
+		windowNow.current = { start, end };
+		total.current = rows.length;
+	});
+	useEffect(() => () => cancelStep.current?.(), []);
 	const phase = useMemo(() => phaseAt3Lh(state.nativeMessages), [state.nativeMessages]);
 	const tree = useMemo(() => latestPlanTree(state.messages), [state.messages]);
 	const [planOpen, setPlanOpen] = useState(false);
@@ -446,15 +456,30 @@ function SessionBody({
 	// "↓ Latest" (bug 2026-11-17): more than one screen up, and no follow.
 	const [latest, setLatest] = useState(false);
 	const checkLatest = (m: ScrollMetrics) => setLatest(!follow.follows() && showsLatest(m));
-	const checkEarlier = () => {
-		if (pageAsked.current || !wantsEarlier(shape.current, start)) return;
-		pageAsked.current = true;
-		setPageWindow({ start: earlierStart(start), end });
+	const askStep = () => {
+		if (step.current) return;
+		const kind = nextStep({ start, end }, rows.length, shape.current);
+		if (!kind) return;
+		const asked = { kind, applied: false };
+		step.current = asked;
+		cancelStep.current = whenIdle(() => {
+			cancelStep.current = null;
+			if (step.current !== asked) return;
+			const now = windowNow.current;
+			const next = applyStep(now, total.current, kind);
+			if (next.start === now.start && next.end === now.end) {
+				// Nothing changed (the window moved in the meantime): no content change comes.
+				step.current = null;
+				return;
+			}
+			asked.applied = true;
+			setPageWindow(next);
+		});
 	};
-	const checkLater = () => {
-		if (pageAsked.current || end === null || !wantsLater(shape.current, end)) return;
-		pageAsked.current = true;
-		setPageWindow({ start, end: laterEnd(end, rows.length) });
+	const dropStep = () => {
+		cancelStep.current?.();
+		cancelStep.current = null;
+		step.current = null;
 	};
 	const onTranscriptScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
 		const m = metrics(event);
@@ -463,8 +488,7 @@ function SessionBody({
 		checkLatest(m);
 		viewport.notify();
 		checkEnd();
-		checkEarlier();
-		checkLater();
+		askStep();
 	};
 	const onDragStart = (event: NativeSyntheticEvent<NativeScrollEvent>) =>
 		follow.dragStart(metrics(event));
@@ -482,8 +506,11 @@ function SessionBody({
 	const goToLatest = () => {
 		follow.toEnd();
 		setLatest(false);
-		// From a graph link's window: draw the last page again.
-		if (end !== null) setPageWindow(openWindow(rows.length, null));
+		// From a graph link's window or a window without the end: draw the last page again.
+		if (end !== null) {
+			dropStep();
+			setPageWindow(openWindow(rows.length, null));
+		}
 		scroll.current?.scrollToEnd({ animated: true });
 	};
 	// A send from a graph link's window goes to the last page, so the new turn shows.
@@ -543,16 +570,24 @@ function SessionBody({
 						// place. Index 0 is the "earlier messages" line.
 						maintainVisibleContentPosition={MVCP}
 						onContentSizeChange={(_w, h) => {
-							shape.current = { ...shape.current, content: h };
-							pageAsked.current = false;
+							const grew = h - shape.current.content;
+							// Rows of a step over the reader: iOS moved the scroll
+							// position by their height. The scroll event of that move
+							// can come later, so the next step uses the new position.
+							const done = step.current?.applied ? step.current : null;
+							const offset =
+								done && stepMovesOffset(done.kind)
+									? Math.max(0, shape.current.offset + grew)
+									: shape.current.offset;
+							shape.current = { ...shape.current, offset, content: h };
+							if (done) step.current = null;
 							// The opening jumps to the end with no motion (D-014).
 							if (follow.follows()) scroll.current?.scrollToEnd({ animated: !follow.opening() });
 							// The islands measure after the frame of the jump.
 							if (viewport.waiting()) requestAnimationFrame(viewport.start);
 							viewport.notify();
 							checkEnd();
-							checkEarlier();
-							checkLater();
+							askStep();
 						}}
 						onScroll={onTranscriptScroll}
 						onScrollBeginDrag={onDragStart}
