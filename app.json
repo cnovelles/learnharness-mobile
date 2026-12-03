@@ -2,7 +2,7 @@
   "expo": {
     "name": "OrbiTutor",
     "slug": "orbitutor",
-    "version": "1.0.0",
+    "version": "0.8.0",
     "orientation": "default",
     "icon": "./assets/images/icon.png",
     "scheme": "orbitutor",
