@@ -19,10 +19,11 @@ const html = fs.readFileSync(path.join(root, "website", "public", "index.html"),
 const downloads = [...html.matchAll(/<a\s[^>]*data-download="([^"]+)"[^>]*href="([^"]+)"/g)].map(
 	(m) => ({ name: m[1], url: m[2] }),
 );
-const notes = html.match(
-	/href="(https:\/\/github\.com\/cnovelles\/learnharness\/releases\/tag\/[^"]+)"/,
-);
-const links = [...downloads, ...(notes ? [{ name: "release notes", url: notes[1] }] : [])];
+const RELEASE_TAG = "https://github.com/cnovelles/learnharness/releases/tag/";
+const notes = [...html.matchAll(/href="([^"]+)"/g)]
+	.map((m) => m[1])
+	.find((url) => url.startsWith(RELEASE_TAG));
+const links = [...downloads, ...(notes ? [{ name: "release notes", url: notes }] : [])];
 
 if (downloads.length === 0 || !notes) {
 	console.error("No download buttons or no release notes link in index.html.");
