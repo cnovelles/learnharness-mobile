@@ -244,6 +244,7 @@ export {
 	EXTRACTION_CHUNK_TOKENS_FLOOR,
 	FACTORY_SETTINGS,
 	sanitizeUserSettings,
+	type AppearanceSettings,
 	type ModelSlotName,
 	type UserSettings,
 } from "@lh/src/core/settings";
@@ -271,3 +272,11 @@ export {
 	newMessageId,
 	newUserSteer,
 } from "@lh/src/core/native-messages";
+// The desktop's themes (issue 12 E4).
+export {
+	BUILTIN_THEMES,
+	DEFAULT_THEME_ID,
+	resolveTheme,
+	themeVars,
+	type Theme,
+} from "@lh/src/core/themes";
