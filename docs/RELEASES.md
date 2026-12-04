@@ -37,8 +37,6 @@ How the next version comes from the commits (Conventional Commits):
 4. Merge the release PR. release-please then makes the tag and a GitHub release. It uploads nothing to App Store Connect.
 5. Build and upload the iOS app from the tagged commit (the App Store plan, issue 23 in PR #17).
 
-The first release uses `"release-as": "0.9.0"` in `release-please-config.json`. After the `0.9.0` release PR merges, remove `release-as`, or each later release stays `0.9.0`.
-
 ## One-time setup
 
 - In the repo settings, turn on "Allow GitHub Actions to create and approve pull requests" (Settings, Actions, General). Without it, the workflow cannot open the release PR. This is done (2026-11-30).
