@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.0](https://github.com/cnovelles/orbitutor-mobile/compare/v0.9.0...v0.10.0) (2026-12-04)
+
+
+### Features
+
+* **website:** link the desktop 0.9.0 downloads ([#45](https://github.com/cnovelles/orbitutor-mobile/issues/45)) ([75aa5bd](https://github.com/cnovelles/orbitutor-mobile/commit/75aa5bdd2616dacd3f681005f221a5685ff2b2cc))
+
 ## [0.9.0](https://github.com/cnovelles/orbitutor-mobile/releases/tag/v0.9.0) (2026-12-04)
 
 This version uses pairing protocol 3. It works with the OrbiTutor Mac app 0.9.0 (protocol 3) and 0.8.0 (protocol 2).
