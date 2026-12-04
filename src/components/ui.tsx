@@ -173,6 +173,7 @@ export function Screen({
 				<ScrollView
 					contentContainerStyle={styles.scroll}
 					keyboardShouldPersistTaps="handled"
+					automaticallyAdjustKeyboardInsets
 					refreshControl={refreshControl}
 				>
 					{body}
@@ -306,6 +307,9 @@ export function Field({
 	multiline,
 	editable = true,
 	search = false,
+	secret = false,
+	number = false,
+	onBlur,
 	testID,
 }: {
 	value: string;
@@ -317,13 +321,20 @@ export function Field({
 	editable?: boolean;
 	/** A search field: no auto-capitals, no autocorrect, a clear button. */
 	search?: boolean;
+	/** A key: iOS hides the text and does not learn it. */
+	secret?: boolean;
+	number?: boolean;
+	onBlur?: () => void;
 	testID?: string;
 }) {
 	const c = usePalette();
 	return (
 		<TextInput
-			autoCapitalize={search ? "none" : undefined}
-			autoCorrect={search ? false : undefined}
+			secureTextEntry={secret}
+			keyboardType={number ? "number-pad" : undefined}
+			onBlur={onBlur}
+			autoCapitalize={search || secret ? "none" : undefined}
+			autoCorrect={search || secret ? false : undefined}
 			clearButtonMode={search ? "while-editing" : undefined}
 			returnKeyType={search ? "search" : undefined}
 			testID={testID}

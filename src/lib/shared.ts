@@ -13,6 +13,7 @@ export {
 } from "@lh/components/session-core";
 export {
 	AUTH_PROVIDER_KEYS,
+	DICTATION_LANGUAGES,
 	CLAUDE_CODE_PROVIDER,
 	MODELS_NOT_CONFIGURED_CODE,
 	PROVIDER_KEY_MISSING_CODE,
@@ -232,7 +233,20 @@ export {
 } from "@lh/src/core/contracts/graph";
 export type { JobRecord } from "@lh/src/core/contracts/jobs";
 export { danglingQuestionOf, problemCountOf } from "@lh/src/core/native-messages";
-export { FACTORY_SETTINGS, sanitizeUserSettings, type UserSettings } from "@lh/src/core/settings";
+export {
+	graphToolsEnabled,
+	resolveConversationSpec,
+	resolveSettings,
+} from "@lh/src/core/settings-resolution";
+export {
+	COMPACTION_THRESHOLD_FLOOR,
+	DEFAULT_THINKING_ORDER,
+	EXTRACTION_CHUNK_TOKENS_FLOOR,
+	FACTORY_SETTINGS,
+	sanitizeUserSettings,
+	type ModelSlotName,
+	type UserSettings,
+} from "@lh/src/core/settings";
 // Lessons on this phone (issue 12): the desktop's input rules and event bus.
 export {
 	ChatInputError,

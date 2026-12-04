@@ -5,11 +5,11 @@
  */
 import {
 	abortExtraction,
-	chatGPTCatalog,
 	compactionInFlight,
 	extractionStatuses,
 	graphCostSummary,
 	graphSnapshot,
+	modelCatalog,
 } from "lh-solo-engine";
 
 import {
@@ -111,12 +111,12 @@ function eventStream(): ReadableStream<Uint8Array> {
 /** Features with no data on the phone. */
 const READS: Record<string, unknown> = {
 	"/api/jobs": { jobs: [] },
-	"/api/settings": { settings: null },
 };
 
 export function createLocalFetch(
-	store: Pick<LocalStore, "chats" | "graph">,
+	store: Pick<LocalStore, "chats" | "graph" | "settings">,
 	turns: LessonTurns,
+	dictationToken?: () => Promise<{ status: number; body: object }>,
 ): typeof globalThis.fetch {
 	const { chats, graph } = store;
 	const mine = (id: string) => chats.originOf(id) === "local";
@@ -236,8 +236,14 @@ export function createLocalFetch(
 		switch (`${method} ${path}`) {
 			case "GET /api/events":
 				return new LocalResponse(200, until(init.signal, eventStream()));
+			case "GET /api/settings":
+				return json({ settings: store.settings.readSettings() });
+			case "GET /api/stt/token": {
+				const grant = await dictationToken?.();
+				return json(grant?.body ?? {}, grant?.status ?? 502);
+			}
 			case "GET /api/models":
-				return json({ models: chatGPTCatalog() });
+				return json({ models: modelCatalog() });
 			case "GET /api/chats":
 				return json({
 					chats: myChats().map((c) => ({
