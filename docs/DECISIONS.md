@@ -317,3 +317,15 @@ Status values: `proposed`, `accepted`, `done`, `reverted`, `replaced by D-NNN`.
 - Validation: `tests/pairing.test.ts` (each status, network errors and timeouts during the polls, the time limit, Cancel, protocol 2), `tests/connection-monitor.test.ts`, `tests/app-pairing.test.tsx`. A live run of the phone's `pair()` against the fork's gateway at `3286022b` (Node pinned fetch): Allow pairs after the click; Don't Allow, a failed prompt and no answer give the 403, 500 and 408 texts; Cancel stops the wait. Not measured on a real iPhone yet.
 - Impact and trade-offs: pairing needs a click on the Mac. The pairing id is a secret for about 60 s; it goes only through the pinned fetch to the address that took the code. A phone that stops polling for 20 s (for example, the app is in the background) gets "This pairing ended on the Mac" and must scan a new code.
 - Links: issue 25 in `docs/ISSUES.md`, fork PR cnovelles/learnharness#15.
+
+## D-023 The phone signs in to ChatGPT itself, with one limited path to OpenAI (2026-12-03) `accepted`
+
+- Area: phone
+- Problem: the solo version (mode 3) needs a model without a computer. All app code could reach only the Mac.
+- How we found it: the lint guard of `docs/TRANSPORT-SECURITY.md` blocked the first build of issue 16.
+- Options: (a) API keys only; (b) the learner signs in on a computer and moves the tokens to the phone; (c) "Continue with ChatGPT" on the phone, with a return address on `127.0.0.1` in the app.
+- Decision and why: (c). The owner asked for a version without the Mac that uses the ChatGPT plan. OpenAI allows this for open-source apps and needs a return address on `127.0.0.1`. (a) stays the fallback. OpenAI's documents do not mention phones.
+- Change: `modules/loopback-auth`, `src/lib/chatgpt-auth.ts`, `src/lib/openai-network.ts` (the only file that may go around the pinned transport).
+- Validation: the unit tests and the native test on macOS. The test on a real iPhone is in issue 16.
+- Impact and trade-offs: the app now has a second way to the network. It reaches only OpenAI's two hosts.
+- Links: issue 16, `docs/TRANSPORT-SECURITY.md`.
