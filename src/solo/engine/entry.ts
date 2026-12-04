@@ -8,14 +8,33 @@ import { OPENAI_MODELS } from "@earendil-works/pi-ai/providers/openai.models";
 import { chatGPTStream } from "@lh/src/agent/chatgpt-stream";
 import { DEFAULT_THINKING_ORDER } from "@lh/src/core/settings";
 import type { PiEngine } from "@lh/src/agent/models";
+import { createPracticeAgent, type AgentBuildOptions } from "@lh/src/agent/teacher-agent";
+import { practiceTools, type PracticeToolContext } from "@lh/src/agent/tools/practice";
 
-export { createProberAgent, createTeacherAgent } from "@lh/src/agent/teacher-agent";
+export {
+	composeInstructions,
+	createProberAgent,
+	createTeacherAgent,
+} from "@lh/src/agent/teacher-agent";
+export {
+	abortExtraction,
+	createExtractionPipeline,
+	extractionStatuses,
+} from "@lh/src/agent/subagents/extraction";
+export {
+	compactionInFlight,
+	effectiveThresholdTokens,
+	ensureCompacted,
+	kickCompaction,
+} from "@lh/src/server/compaction";
+export { graphSnapshot } from "@lh/src/core/graph";
+export { graphCostSummary } from "@lh/src/core/cost-summary";
 export type { AgentBuildOptions, TeachingAgent } from "@lh/src/agent/teacher-agent";
 export type { PiEngine } from "@lh/src/agent/models";
 export { chatGPTStreamError } from "@lh/src/agent/chatgpt-stream";
 export { runPiTurn, type PiTurnHandle } from "@lh/src/server/pi/ui-stream";
 export { collectToolCallIds } from "@lh/src/server/pi/call-ids";
-export { persistTurn, TurnPersistenceError } from "@lh/src/server/turn-service";
+export { persistTurn, triggerExtraction, TurnPersistenceError } from "@lh/src/server/turn-service";
 export { configureChatGPT } from "./chatgpt-bridge";
 
 /** Tools that cannot run on the phone (no files, no sub-agents). */
@@ -25,6 +44,12 @@ export const PHONE_TOOLS_OFF: Record<string, boolean> = Object.fromEntries(
 		false,
 	]),
 );
+
+/** The desktop's practice agent. It does not filter its own tools, so the phone does. */
+export function createPhonePracticeAgent(context: PracticeToolContext, options: AgentBuildOptions) {
+	const tools = Object.entries(practiceTools(context)).filter(([t]) => !(t in PHONE_TOOLS_OFF));
+	return createPracticeAgent(context, { ...options, tools: Object.fromEntries(tools) });
+}
 
 type Model = PiEngine["model"];
 const CATALOG = Object.values(OPENAI_MODELS) as unknown as Model[];

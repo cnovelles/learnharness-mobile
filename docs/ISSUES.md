@@ -981,6 +981,30 @@ Slices:
 - **B.** Practice, the knowledge graph (extraction), long lessons (compaction).
 - **C. The first screen** (user, 2026-12-04): a new learner chooses "Pair with a computer" or "Use without a computer". A note says that they can change it at any time in Settings, and Settings lets them. "Bring your own model" is for later. Today the first screen has only the pairing. Make a mockup and get the user's approval before the build.
 - **D. Sync** (issue 10) and the mode switch (issue 11).
+- **E. Settings on the phone** (user, 2026-12-04): the phone needs the setup options of the desktop. This replaces "bring your own model is for later". The sign-ins and the keys need more internet addresses than D-023 allows, so write a new decision first.
+  - **Same names as the desktop** (user, 2026-12-04): the phone uses the section names, setting names and order of the desktop settings: Providers, Agent, Appearance, Graph, General. The models are Strong, Cheap and Vision. Do not make new names for the phone.
+  - Sign-in is not only ChatGPT. The desktop has ChatGPT, GitHub Copilot and Grok (`NATIVE_SUBSCRIPTIONS`). Claude and Gemini need an API key: Anthropic and Google do not allow their subscriptions in other apps (official pages, read 2026-12-04).
+  - Not on the phone: Keyboard, Claude Code (External CLI), File access, plugins. For later: System prompts, Model catalog, Concurrent worker requests.
+- **F. The assistants on the phone** (2026-12-04, shown in the approved mockup; main recommends it before the standalone release): figures, demos, research and PDFs. `PHONE_TOOLS_OFF` turns them off today, so Cheap and Vision have little to do before this slice.
+
+**The user approved the mockup `settings-v2.png` on 2026-12-04.** It is on the user's Mac in the session notes, folder `first-screen-mockup` (`settings-v2.html` is the source). Build order: C, E, F, then D.
+
+Start of C and E (nothing is built yet):
+
+1. List the error states of C and E here, before the code (for example: the sign-in is stopped, the key is wrong, the provider refuses, no internet, a saved model is gone, no provider is connected).
+2. Write the new network decision (D-025) in `docs/DECISIONS.md`. Today only `src/lib/openai-network.ts` reaches the internet, and only two OpenAI hosts. Each subscription and each key needs its own hosts. Update `docs/TRANSPORT-SECURITY.md` and the ESLint guard with it. Rule from the mockup of 2026-12-04: a key is saved in the Keychain and goes only to its own provider.
+3. Build C: `src/app/_layout.tsx` shows `pair` when the state is `unpaired`. The choice replaces the developer flags "On phone" and "Mac remote" for learners. Standalone mode stays off in release builds until sync works (slice D).
+4. Build E from the approved mockup. Copy the words from the desktop: `components/settings/{settings-dialog,keys-section,agent-section,appearance-section,subscription-connections}.tsx` and `components/setup-dialog.tsx` (the first-run setup).
+
+Facts for E:
+
+- The Grok and GitHub Copilot sign-ins use a device code (the learner types a code on a web page), so they need no return address. The code is in pi-ai `dist/auth/oauth/{xai,github-copilot}.js`. The hosts there are `auth.x.ai`, `github.com` and `api.individual.githubcopilot.com`. Not tested on the phone.
+- The engine has only the OpenAI stream today (`src/solo/engine/entry.ts`, `chatGPTEngine`). Other providers need their pi-ai streams in the bundle. Check each one on Hermes.
+- The phone has no model settings yet: `src/solo/phone-lessons.ts` picks the model. The store needs the desktop's `models` section (strong, cheap, vision).
+- The phone follows the light or dark mode of iOS. Appearance and General are in the mockup's list but not drawn: draw them before the build.
+- Screenshots of the desktop settings: copy the fork with `git archive` to a temporary folder, add `node_modules` (also those in `plugins/*`), and run `npm run dev` with a temporary `LH_DATA_DIR`, `LH_AUTH_FILE` and `LH_IGNORE_ENV_KEYS=1`. Delete the copy after.
+- The local fork checkout `~/Development/orbitutor` is 8 commits behind `fork/mobile/phone-access` (0.8.0, not 0.9.0). `components/settings` and `src/core` are the same in both. The phone engine is built from this checkout, so check the other engine files before the next build.
+- The web page title of the desktop app still says "Learning Harness" (`app/layout.tsx`, also in 0.9.0). Not fixed.
 
 ### Slice A: built (2026-12-04), waits for the user's real lesson
 
@@ -1012,12 +1036,30 @@ Checks: Jest (a whole lesson with the desktop engine, SQLite and scripted replie
 
 Open:
 
-- A real lesson on the user's iPhone (test build 0.9.0 (55) is installed).
+- The user's real lesson on the iPhone (2026-12-04, build 55): the probe and the teaching work with Mac remote off. Two findings:
+  - The app opened on "Pair with your Mac", although the phone was paired before. The cause is not known. Builds 54 and 55 have the same signing identity, and slice A did not change how the pairing is saved. Watch for it at the next install.
+  - A new learner must pair with a Mac before the ChatGPT sign-in. Slice C fixes this.
 - A reply while the app is in the background: iOS can stop it. Measure it on the iPhone before any fix.
 - The speed of the store and of the first engine load on the iPhone.
 - Some messages still name the Mac (for example for a session that is gone). Slice C reads them all.
 
 Release gate: the "On phone" flag stays off for learners until A to D are done. Other releases can go out before that.
+
+### Slice B: practice, the graph and long lessons
+
+State (2026-12-04): built in phone PR #50, on top of #49, not merged. Jest passes. Not run on the Simulator or the iPhone yet. Folders on the phone are not built.
+
+Error states (listed before the code, 2026-12-04; each has a test in `tests/solo/`):
+
+| Error state                                         | What happens                                                                   | Message                                              |
+| --------------------------------------------------- | ------------------------------------------------------------------------------ | ---------------------------------------------------- |
+| The app closes during a reply in a practice session | At the next open, the session shows a failed reply. Try again asks again       | The reply stopped before it was complete. Try again. |
+| The graph update fails (plan limit, no internet)    | The lesson goes on. Nothing is saved, so the next turn updates the graph again | None: the learner's work is not affected             |
+| The app closes during a graph update                | The same                                                                       | None                                                 |
+| The summary of a long lesson fails                  | The lesson goes on with the full text. The next turn tries the summary again   | None, as long as the model still accepts the length  |
+| A message comes while the summary is made           | The message waits for the summary, then the turn starts                        | The desktop's "compacting" state                     |
+| The graph on the phone comes from a newer app       | The Graph tab shows an error. Lessons go on                                    | The phone could not answer the request.              |
+| A graph or folder change from the phone             | Refused                                                                        | Lessons on this phone cannot do this yet.            |
 
 ### Old scope
 
