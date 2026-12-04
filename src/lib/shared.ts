@@ -13,6 +13,7 @@ export {
 } from "@lh/components/session-core";
 export {
 	AUTH_PROVIDER_KEYS,
+	DICTATION_LANGUAGES,
 	CLAUDE_CODE_PROVIDER,
 	MODELS_NOT_CONFIGURED_CODE,
 	PROVIDER_KEY_MISSING_CODE,
@@ -237,7 +238,15 @@ export {
 	resolveConversationSpec,
 	resolveSettings,
 } from "@lh/src/core/settings-resolution";
-export { FACTORY_SETTINGS, sanitizeUserSettings, type UserSettings } from "@lh/src/core/settings";
+export {
+	COMPACTION_THRESHOLD_FLOOR,
+	DEFAULT_THINKING_ORDER,
+	EXTRACTION_CHUNK_TOKENS_FLOOR,
+	FACTORY_SETTINGS,
+	sanitizeUserSettings,
+	type ModelSlotName,
+	type UserSettings,
+} from "@lh/src/core/settings";
 // Lessons on this phone (issue 12): the desktop's input rules and event bus.
 export {
 	ChatInputError,

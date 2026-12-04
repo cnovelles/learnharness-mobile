@@ -78,6 +78,9 @@ export const DICTATION_MESSAGES = {
 	deepgramNoKey: userMessage(
 		"Dictation with Deepgram needs a Deepgram key on the Mac. Add it in the Mac's Settings, under Keys.",
 	),
+	deepgramNoPhoneKey: userMessage(
+		"Dictation with Deepgram needs a Deepgram key. Add it in Settings, under Providers.",
+	),
 	deepgramMacUnreachable: userMessage(
 		"Dictation with Deepgram needs the Mac, and the Mac is not reachable. Use the iPhone engine in Settings.",
 	),
@@ -94,6 +97,7 @@ export function dictationProblem(code: string): DictationProblem | null {
 		return { text: DICTATION_MESSAGES.noLanguage };
 	if (code.startsWith("microphone")) return { text: DICTATION_MESSAGES.microphoneFailed };
 	if (code === "deepgram-no-key") return { text: DICTATION_MESSAGES.deepgramNoKey };
+	if (code === "deepgram-no-phone-key") return { text: DICTATION_MESSAGES.deepgramNoPhoneKey };
 	if (code === "mac-unreachable") return { text: DICTATION_MESSAGES.deepgramMacUnreachable };
 	if (code === "deepgram-grant" || code === "deepgram-refused")
 		return { text: DICTATION_MESSAGES.deepgramNoAnswer };
