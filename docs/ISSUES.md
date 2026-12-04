@@ -939,6 +939,13 @@ Each state gets a test. Messages for the screens come later (issue 11 and 12), t
 
 Blocked by: 09.
 
+**Release gate (user, 2026-12-04): the standalone phone is not released without sync.** The place of sync in the build order is free. These two cases must work with no lost and no repeated lesson:
+
+1. Phone first: the learner has solo lessons, installs the desktop app later and pairs. All phone lessons and the knowledge graph come to the computer.
+2. Computer first: the learner has desktop lessons and goes on solo on the phone. All desktop lessons and the graph come to the phone. (Today the mirror copies only the sessions that the phone opens.)
+
+A learner can use both: solo now, and sync later when the computer is on and reachable. No permanent connection is necessary.
+
 - Sync service inside the fork's server process (writes through the upstream stores). Routes behind the gateway.
 - Phone sync client: on app open, every few minutes while in front, "Sync now"; last sync time; waiting count.
 - Merge: graph union by id; chats by message id; conflict copies; tombstones; running-turn session lock.
@@ -952,9 +959,32 @@ Blocked by: 10.
 - Settings: mode 1, 2, 3; sync before switching; clear state when the target is not reachable.
   Acceptance: E2E: start in mode 3, switch to mode 1, continue on the desktop, switch back.
 
-## 12 Mode 3 engine on the phone `todo`
+## 12 Mode 3 engine on the phone `doing`
 
-Blocked by: 11.
+Blocked by: nothing for slice A (issue 16 is done). The old order (issues 10 and 11 first) is replaced.
+
+### Plan (2026-12-04, the user said to build it after the compaction)
+
+Approach: reuse the desktop lesson engine, not a second engine. The phone answers the routes that the screens use now (`/api/chats`, `/api/chats/:id`, `/api/chat`, `/api/chats/:id/stream`, `/api/settings`, `/api/models` and others) from code inside the app. So the screens and the shared `SessionModel` stay. The stores are the SQLite ports of issue 09.
+
+Facts from a bundle test (esbuild, fork `def68242`; nothing has run on Hermes yet):
+
+- `src/agent/teacher-agent.ts` is 328 KB (minified) when 12 desktop-only files are replaced: `config.ts`, `agent/{models,prompt-segments,provider-events}.ts`, `agent/claude-code/constants.ts`, `agent/tools/{read,ls,find,grep,learner-image,pdf-figure,fs-shared}.ts`. What stays: `node:crypto` (the phone has a shim; check `createHash` and `randomUUID` use) and `node:fs` in pi-ai `utils/provider-env.js`.
+- `src/server/pi/ui-stream.ts` (the turn runner) needs no Node module. `src/server/turn-service.ts` needs only `node:crypto`.
+- `extraction.ts` and `compaction.ts` need only `node:crypto` and the same `provider-env.js` when `agent/{models,provider-events,background-capture}.ts` are replaced.
+- `src/server/chat-handler.ts` is too large to reuse as it is (2.1 MB, the fs stores, the plugin host). The phone needs its own small turn composition with the same rules.
+- The ChatGPT request rules are in the fork's `src/agent/chatgpt-stream.ts` (tools in a namespace, no system items). The phone's tokens come from `src/lib/chatgpt-auth.ts`. All requests go through `openAIFetch` (D-023).
+
+Slices:
+
+- **A. First solo lesson** (next): probe, plan, teach, check; saved on the phone; behind the developer flag "On phone". Tests first with a fake provider, then a real lesson on the user's iPhone. Error states to list before the code: no ChatGPT sign-in, the plan limit, no internet, the app goes to the background during a reply, a reply that stops early, a store that cannot write.
+- **B.** Practice, the knowledge graph (extraction), long lessons (compaction).
+- **C. The first screen** (user, 2026-12-04): a new learner chooses "Pair with a computer" or "Use without a computer". A note says that they can change it at any time in Settings, and Settings lets them. "Bring your own model" is for later. Today the first screen has only the pairing. Make a mockup and get the user's approval before the build.
+- **D. Sync** (issue 10) and the mode switch (issue 11).
+
+Release gate: the "On phone" flag stays off for learners until A to D are done. Other releases can go out before that.
+
+### Old scope
 
 - Upstream agents, tools, prompts (bundled as strings) and the turn runner with SQLite ports; Anthropic key in the Keychain; compaction; cost meter; extraction and auditor.
 - Remove tools that cannot run (file tools, Claude Code CLI); demos in a WebView without headless verification.
@@ -1039,7 +1069,7 @@ Blocked by: 04.
 - The open deadline commits (`251fde8`, `e725d12`, `681637e`, `cc2b9ce`) have new hashes on the new branch. A build of the new branch has all of them.
 - The rebrand fork PR #2 (`feat/22-c-palette`) is based on the old branch: rebase it after the force-push.
 
-## 16 ChatGPT sign-in on a real iPhone (test) `todo`
+## 16 ChatGPT sign-in on a real iPhone (test) `done`
 
 Blocked by: a development build on the user's iPhone (needs Xcode 26.4 or later).
 
@@ -1064,6 +1094,16 @@ Acceptance:
 - On the user's real iPhone (not only the Simulator): sign-in completes, one streamed reply arrives, and the token refresh works.
 - A short report in this issue: works / works only with the paste fallback / does not work, with the iOS version and the steps. If it does not work, mode 3 uses API keys only, and the learner signs in to ChatGPT on the Mac for mode 1.
 - No real tokens in the repository, logs or tests. Automatic tests use a fake OAuth server.
+
+### State (2026-12-03, branch `feat/16-chatgpt-sign-in`)
+
+The owner chose to start the solo version now. The new order: this test, the first solo lesson (issue 12), the other lesson features, a start without pairing, and sync last (issue 10). A solo lesson does not need sync.
+
+- Built: Settings, "Developer: ChatGPT sign-in" (tap "Version" 7 times in a release build). It signs in, asks for one short reply, renews the sign-in and signs out.
+- The sign-in page opens in the system's sign-in sheet, so the app stays in front. "Use Safari instead" tests Safari and the pasted address.
+- Result (2026-12-04): **works**. The user tested build 0.9.0 (54) on the iPhone 13 Pro Max and answered "It works" to the steps: sign-in in the sheet, one short reply, renew. The times and the Safari fallback were not recorded. A wait in the background (for example, a code from Mail) was not tested alone.
+
+Error states (each has a message in `src/lib/chatgpt-auth.ts` and a test): cancelled; permission declined; no plan permission; no network; a sign-in that the phone cannot check; a different account; an ended sign-in; the Keychain fails; the return address does not start; a wrong pasted address; the plan limit; an account that is not allowed; ChatGPT not available; a reply that stops early; no model; a refused request; an old build without the native module; a sign-out that ChatGPT did not confirm.
 
 ## 17 Feature flags for the modes `done`
 
