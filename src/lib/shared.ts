@@ -119,6 +119,7 @@ export {
 } from "@lh/src/core/usage-format";
 export {
 	sessionCacheHitRate,
+	sessionCost,
 	subscriptionLabel,
 	subscriptionLabels,
 	type SessionPricing,
@@ -232,3 +233,27 @@ export {
 export type { JobRecord } from "@lh/src/core/contracts/jobs";
 export { danglingQuestionOf, problemCountOf } from "@lh/src/core/native-messages";
 export { sanitizeUserSettings, type UserSettings } from "@lh/src/core/settings";
+// Lessons on this phone (issue 12): the desktop's input rules and event bus.
+export {
+	ChatInputError,
+	dismissAppends,
+	inputAppends,
+	parseChatInput,
+	parseDismissInput,
+	parseUserSteerInput,
+	retryDrops,
+	assertNativeSubmissionTarget,
+	type DismissInput,
+} from "@lh/src/core/input-events";
+export { emit, subscribe } from "@lh/src/core/events";
+export { buildProbeHandoffSteer, steerDelivered } from "@lh/src/core/contracts/jobs";
+export { titleFromPrompt } from "@lh/src/core/contracts/graph";
+export type { CallUsage } from "@lh/src/core/contracts/chat";
+export {
+	asAgentMessages,
+	hasProbeDone,
+	hasUnresolvedQuestion,
+	needsContinuation,
+	newMessageId,
+	newUserSteer,
+} from "@lh/src/core/native-messages";

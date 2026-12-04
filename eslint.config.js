@@ -89,9 +89,14 @@ module.exports = defineConfig([
 		ignores: ["dist/*", "tests/.cache/*", ".cache/*"],
 	},
 	{
-		// The generated island pages (scripts/island-pages/build.cjs): Metro and
-		// Jest map this name to .cache/island-pages/islands.js.
-		settings: { "import/core-modules": ["lh-island-pages"] },
+		// Generated files (scripts/island-pages and scripts/solo-engine): Metro and
+		// Jest map these names to files in .cache/.
+		settings: { "import/core-modules": ["lh-island-pages", "lh-solo-engine"] },
+	},
+	{
+		// The source of lh-solo-engine: its packages are in the fork.
+		files: ["src/solo/engine/**"],
+		rules: { "import/no-unresolved": "off" },
 	},
 	{
 		files: ["src/**/*.{ts,tsx}"],

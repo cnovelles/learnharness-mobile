@@ -100,6 +100,7 @@
       "<rootDir>/tests/**/*.test.ts?(x)"
     ],
     "moduleNameMapper": {
+      "^lh-solo-engine$": "<rootDir>/.cache/solo-engine/engine.js",
       "^lh-island-pages$": "<rootDir>/.cache/island-pages/islands.js",
       "^katex$": "<rootDir>/../orbitutor/node_modules/katex/dist/katex.js",
       "^micromark-extension-math$": "<rootDir>/tests/.cache/esm-cjs/micromark-extension-math.cjs",
