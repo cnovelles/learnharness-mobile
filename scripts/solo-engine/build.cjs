@@ -75,7 +75,15 @@ exports.buildSoloEngine = function buildSoloEngine(forkRoot) {
 			// The engine skips the graph and the summaries under tests. The phone's tests need them.
 			"process.env.NODE_ENV": '"production"',
 		},
-		alias: { "node:crypto": path.join(ROOT, "src/shims/node-crypto.ts") },
+		alias: {
+			"node:crypto": path.join(ROOT, "src/shims/node-crypto.ts"),
+			"lh-model-catalog": path.join(
+				fork,
+				"node_modules/@earendil-works/pi-ai/dist/models.generated.js",
+			),
+		},
+		// Each request that does not name its own fetch is for Google (D-025).
+		inject: [path.join(ENGINE, "google-fetch.ts")],
 		logLevel: "error",
 		metafile: true,
 	};
@@ -100,7 +108,13 @@ if (require.main === module) {
 			build.onResolve({ filter: /^\./ }, (a) => {
 				const file = path.resolve(a.resolveDir, a.path);
 				const name = path.relative(fork, file);
-				if (REPLACED.test(name) || /pi-ai\/dist\/utils\/provider-env\.js$/.test(file))
+				// The Anthropic package reads sign-in files with these. The phone has only keys.
+				if (/@anthropic-ai\/sdk\/.*\/node\.mjs$/.test(file))
+					return { path: path.join(path.dirname(shared), "no-node.ts") };
+				if (
+					REPLACED.test(name) ||
+					/pi-ai\/dist\/(utils\/provider-env|env-api-keys)\.js$/.test(file)
+				)
 					return { path: shared };
 				if (name === "src/agent/chatgpt-bridge.ts")
 					return { path: path.join(path.dirname(shared), "chatgpt-bridge.ts") };
