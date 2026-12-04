@@ -37,6 +37,19 @@ How the next version comes from the commits (Conventional Commits):
 4. Merge the release PR. release-please then makes the tag and a GitHub release. It uploads nothing to App Store Connect.
 5. Build and upload the iOS app from the tagged commit (the App Store plan, issue 23 in PR #17).
 
+## How to upload a build to TestFlight
+
+Uploads need the owner's yes. Build only from the tagged commit, in a clean checkout.
+
+1. Run `npm ci`.
+2. Run `npx expo prebuild --clean --platform ios --no-install`.
+3. Run `LANG=en_US.UTF-8 pod install` in `ios/`. Without the UTF-8 setting, CocoaPods stops.
+4. Run `xcodebuild archive` with the workspace `OrbiTutor.xcworkspace`, the scheme `OrbiTutor`, `-configuration Release` and `-destination generic/platform=iOS`.
+5. Make an export options file with the method `app-store-connect`, the destination `upload`, the team ID, and `manageAppVersionAndBuildNumber` set to false.
+6. Run `xcodebuild -exportArchive` with that file and `-allowProvisioningUpdates`. The owner must be signed in to Xcode.
+
+The "Upload Symbols Failed" warnings are for prebuilt frameworks. They do not stop the upload.
+
 ## One-time setup
 
 - In the repo settings, turn on "Allow GitHub Actions to create and approve pull requests" (Settings, Actions, General). Without it, the workflow cannot open the release PR. This is done (2026-11-30).

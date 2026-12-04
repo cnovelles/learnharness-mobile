@@ -1306,6 +1306,8 @@ Scope:
   - **Next version: the standard list.** Use FlashList v2 as the scroll window, with one item for each Markdown block. Draw each formula and diagram once and save it as a picture with a known size. Prepare older text in pages, and parse each text once. The parked start is on the local branch `spike/24-d-standard-list` (`b1b2236`): the item splitter and its tests. The list is not connected to the session screen. Test it with the same long scroll on the iPhone.
 - E. **Release.**
   - The paid Team ID in `ios.appleTeamId` (`52B7323R6Q`, set 2026-12-02), then the first TestFlight build for internal testers (no Apple review).
+  - Uploaded 2026-12-03: build 0.9.0 (52) from the tag `v0.9.0`. The app record, the explicit App ID and the Apple Distribution certificate exist.
+  - Apple's warning: from April 2027, uploads need the iOS 27 SDK (Xcode 27).
   - External testers need Beta App Review and the R1 permission (issue 23 D1) first.
   - Feedback: TestFlight feedback (a screenshot and a comment) for the first beta.
   - Mode 1 needs the OrbiTutor desktop app on each tester's Mac. The beta needs a desktop build that testers can install (Developer ID signing and notarization with the paid account). The Developer ID Application certificate exists (2026-12-02). Notarization still needs a notary profile (`LH_NOTARY`, an app-specific password), and the fork's `electron-builder.yml` builds arm64 only: the user's Mac is Intel.
