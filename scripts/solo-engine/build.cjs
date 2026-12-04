@@ -21,8 +21,8 @@ const NO_PROMPT =
 	/^(shared\/(30-learner-files|35-side-conversations)|teacher\/(40-jobs|50-demos|55-images))\.md$/;
 const PHONE_PROMPT =
 	"## This session runs on a phone\n\n" +
-	"You have no tools for files, web research, PDFs, images, demos, figures or background agents, " +
-	"and no tools that read earlier sessions. Where these instructions mention one, work from your own " +
+	"You have no tools for files, web research, PDFs, images, demos, figures or background agents. " +
+	"Where these instructions mention one, work from your own " +
 	"knowledge and from this session. Never offer or promise one. Plain text, math and Mermaid diagrams work.";
 
 /** The prompt parts of each agent, in the order of the desktop's own rules. */
@@ -70,7 +70,11 @@ exports.buildSoloEngine = function buildSoloEngine(forkRoot) {
 		mainFields: ["module", "main"],
 		conditions: ["import", "default"],
 		nodePaths: [path.join(fork, "node_modules")],
-		define: { __PROMPTS__: JSON.stringify(prompts(esbuild, fork)) },
+		define: {
+			__PROMPTS__: JSON.stringify(prompts(esbuild, fork)),
+			// The engine skips the graph and the summaries under tests. The phone's tests need them.
+			"process.env.NODE_ENV": '"production"',
+		},
 		alias: { "node:crypto": path.join(ROOT, "src/shims/node-crypto.ts") },
 		logLevel: "error",
 		metafile: true,

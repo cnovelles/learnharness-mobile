@@ -232,7 +232,7 @@ export {
 } from "@lh/src/core/contracts/graph";
 export type { JobRecord } from "@lh/src/core/contracts/jobs";
 export { danglingQuestionOf, problemCountOf } from "@lh/src/core/native-messages";
-export { sanitizeUserSettings, type UserSettings } from "@lh/src/core/settings";
+export { FACTORY_SETTINGS, sanitizeUserSettings, type UserSettings } from "@lh/src/core/settings";
 // Lessons on this phone (issue 12): the desktop's input rules and event bus.
 export {
 	ChatInputError,
